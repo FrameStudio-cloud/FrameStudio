@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="curR"></div>
+
+<!-- APP -->
+<div class="app" id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-logo">FRAMESTUDIO<span>.</span></div>
+    <nav class="sb-nav">
+      <button class="sb-btn active" id="btn-projects" onclick="setSection(this)">
+        ⬚<span class="sb-tip">Projects</span>
+      </button>
+      <div class="sb-div"></div>
+      <button class="sb-btn" onclick="openPanel('about')">
+        ◎<span class="sb-tip">About Me</span>
+      </button>
+      <button class="sb-btn" onclick="openPanel('contact')">
+        ✉<span class="sb-tip">Contact</span>
+      </button>
+    </nav>
+    <button class="sb-lock" id="sb-lock" onclick="showPin()">
+      🔒<span class="sb-tip">Admin</span>
+    </button>
+    <div class="sb-dot"></div>
+  </aside>
+
+  <!-- LIST PANEL -->
+  <div class="list-panel">
+    <div class="list-head">
+      <div class="list-title">PROJECTS</div>
+      <div class="list-sub">// Click any project to preview live</div>
+    </div>
+    <div class="filter-row">
+      <button class="fpill active" onclick="setFilter(this,'all')">All</button>
+      <button class="fpill" onclick="setFilter(this,'website')">Websites</button>
+      <button class="fpill" onclick="setFilter(this,'chatbot')">Chatbots</button>
+      <button class="fpill" onclick="setFilter(this,'tool')">Tools</button>
+      <button class="fpill" onclick="setFilter(this,'landing')">Landing</button>
+    </div>
+    <div class="search-wrap">
+      <input class="search-input" type="text" placeholder="Search projects..." id="search-box">
+    </div>
+    <div class="proj-list" id="proj-list"></div>
+    <div class="list-foot">
+      <div class="lf-count" id="lf-count">0 projects</div>
+      <button class="lf-hire" onclick="openPanel('contact')">+ Hire Me</button>
+    </div>
+  </div>
+
+  <!-- PREVIEW PANE -->
+  <div class="preview-pane">
+    <div class="prev-bar">
+      <div class="prev-dots"><div class="pdot pdot-r"></div><div class="pdot pdot-y"></div><div class="pdot pdot-g"></div></div>
+      <div class="prev-url"><span class="url-lock">🔒</span><span id="url-text">Select a project to preview</span></div>
+      <div class="dev-row">
+        <button class="dev-btn active" onclick="setDevice('desktop',this)">🖥</button>
+        <button class="dev-btn" onclick="setDevice('tablet',this)">⬜</button>
+        <button class="dev-btn" onclick="setDevice('mobile',this)">📱</button>
+      </div>
+      <div class="prev-actions">
+        <button class="pba" onclick="reloadPreview()">↺</button>
+        <button class="pba pba-red" onclick="openLive()">↗ Open</button>
+      </div>
+    </div>
+    <div class="load-bar" id="load-bar"></div>
+    <div class="iframe-wrap desktop" id="iframe-wrap">
+      <div class="prev-empty" id="prev-empty">
+        <div class="prev-empty-icon">⬚</div>
+        <h3>Live Preview</h3>
+        <p>Click any project on the left to load it here</p>
+      </div>
+      <iframe id="live-frame" title="Live Preview" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" style="display:none"></iframe>
+      <div class="shot-view" id="shot-view">
+        <div class="shot-img" id="shot-img"></div>
+        <div class="shot-bar">
+          <span class="shot-note">// Screenshot mode — iframe blocked by host</span>
+          <a class="shot-open" id="shot-link" href="#" target="_blank">Open Live ↗</a>
+        </div>
+      </div>
+    </div>
+    <div class="info-drawer" id="info-drawer" style="display:none">
+      <div class="info-title" id="info-title"></div>
+      <div class="info-tags" id="info-tags"></div>
+      <div class="info-acts">
+        <button class="ibtn" onclick="openPanel('contact')">Hire for Similar</button>
+        <button class="ibtn ibtn-p" onclick="openLive()">Open Live ↗</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PIN GATE -->
+<div class="pin-ov" id="pin-ov">
+  <div class="pin-box">
+    <button class="pin-close" onclick="hidePin()">✕</button>
+    <span class="pin-icon">🔐</span>
+    <div class="pin-title">ADMIN ACCESS</div>
+    <div class="pin-sub">// Enter your 4-digit PIN</div>
+    <div class="pin-dots">
+      <div class="pin-dot" id="pd0"></div>
+      <div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div>
+      <div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="numpad">
+      <button class="nmbtn" onclick="pinDigit('1')">1</button>
+      <button class="nmbtn" onclick="pinDigit('2')">2</button>
+      <button class="nmbtn" onclick="pinDigit('3')">3</button>
+      <button class="nmbtn" onclick="pinDigit('4')">4</button>
+      <button class="nmbtn" onclick="pinDigit('5')">5</button>
+      <button class="nmbtn" onclick="pinDigit('6')">6</button>
+      <button class="nmbtn" onclick="pinDigit('7')">7</button>
+      <button class="nmbtn" onclick="pinDigit('8')">8</button>
+      <button class="nmbtn" onclick="pinDigit('9')">9</button>
+      <button class="nmbtn nmbtn-zero" onclick="pinDigit('0')">0</button>
+      <button class="nmbtn nmbtn-del" onclick="pinBack()">⌫</button>
+    </div>
+    <div class="pin-err" id="pin-err"></div>
+    <div class="pin-hint">// Demo PIN: <strong>1 2 3 4</strong> &nbsp;·&nbsp; Change it in Settings</div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash" id="dash">
+  <div class="dash-head">
+    <div class="dash-logo">DEV<span>.</span> ADMIN</div>
+    <div class="dash-badge">● Authenticated</div>
+    <div class="dash-head-right">
+      <div class="dash-clock" id="dash-clock"></div>
+      <button class="dash-btn dash-btn-ghost" onclick="lockDash()">🔒 Lock</button>
+      <button class="dash-btn dash-btn-red" onclick="closeDash()">✕ Close</button>
+    </div>
+  </div>
+  <div class="dash-tabs">
+    <button class="dash-tab active" onclick="switchTab('overview',this)">Overview</button>
+    <button class="dash-tab" onclick="switchTab('projects',this)">Projects</button>
+    <button class="dash-tab" onclick="switchTab('messages',this)">Messages <span id="msg-badge" style="color:var(--red)"></span></button>
+    <button class="dash-tab" onclick="switchTab('settings',this)">Settings</button>
+  </div>
+  <div class="dash-body">
+
+    <!-- OVERVIEW -->
+    <div class="dash-panel active" id="tab-overview">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-ico">⬚</div><div class="stat-num" id="st-total">0</div><div class="stat-lbl">Total Projects</div></div>
+        <div class="stat-card g"><div class="stat-ico">✉</div><div class="stat-num" id="st-msgs">0</div><div class="stat-lbl">Messages</div></div>
+        <div class="stat-card b"><div class="stat-ico">🤖</div><div class="stat-num" id="st-bots">0</div><div class="stat-lbl">Chatbots</div></div>
+        <div class="stat-card y"><div class="stat-ico">🛠</div><div class="stat-num" id="st-tools">0</div><div class="stat-lbl">Tools</div></div>
+      </div>
+      <div>
+        <div class="sec-head"><div class="sec-title">By Type</div></div>
+        <div id="type-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-top:1rem"></div>
+      </div>
+      <div>
+        <div class="sec-head"><div class="sec-title">Recent Messages</div></div>
+        <div id="ov-msgs" style="margin-top:1rem;display:flex;flex-direction:column;gap:.6rem"></div>
+      </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="dash-panel" id="tab-projects">
+      <div class="sec-head">
+        <div class="sec-title">All Projects <small id="ptab-count"></small></div>
+        <button class="dash-btn dash-btn-red" onclick="openForm()">+ Add Project</button>
+      </div>
+      <div class="ptable">
+        <div class="ptable-head"><span>Project</span><span>Year</span><span></span><span>Actions</span></div>
+        <div id="ptable-body"></div>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="dash-panel" id="tab-messages">
+      <div class="sec-head">
+        <div class="sec-title">Inbox <small id="msg-count-lbl"></small></div>
+        <button class="dash-btn dash-btn-ghost" style="font-size:.55rem;padding:.35rem .8rem" onclick="clearMsgs()">Clear All</button>
+      </div>
+      <div class="msg-list" id="msg-list"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="dash-panel" id="tab-settings">
+      <div class="sec-title" style="margin-bottom:1rem">Settings</div>
+      <div class="settings-grid">
+        <div class="setting-card">
+          <div class="setting-title">Accent Color</div>
+          <div class="setting-desc">Changes the highlight color across the whole portfolio.</div>
+          <div class="color-swatches">
+            <div class="swatch selected" style="background:#c0392b" onclick="setAccent('#c0392b',this)"></div>
+            <div class="swatch" style="background:#2980b9" onclick="setAccent('#2980b9',this)"></div>
+            <div class="swatch" style="background:#27ae60" onclick="setAccent('#27ae60',this)"></div>
+            <div class="swatch" style="background:#8e44ad" onclick="setAccent('#8e44ad',this)"></div>
+            <div class="swatch" style="background:#f39c12" onclick="setAccent('#f39c12',this)"></div>
+            <div class="swatch" style="background:#16a085" onclick="setAccent('#16a085',this)"></div>
+          </div>
+        </div>
+        <div class="setting-card">
+          <div class="setting-title">Availability</div>
+          <div class="setting-desc">Shows or hides the green "available" dot on the sidebar.</div>
+          <div class="toggle-row">
+            <span style="font-size:.85rem;color:var(--smoke)">Available for work</span>
+            <div class="toggle on" id="avail-toggle" onclick="toggleAvail(this)"></div>
+          </div>
+        </div>
+        <div class="setting-card" style="grid-column:1/-1">
+          <div class="setting-title">Change PIN</div>
+          <div class="setting-desc">Enter a new 4-digit PIN. You'll need it next time you open the dashboard.</div>
+          <div style="display:flex;gap:.8rem;align-items:flex-end;margin-top:.8rem">
+            <div class="fg" style="flex:1;margin:0">
+              <label>New PIN (4 digits)</label>
+              <input type="password" id="new-pin" maxlength="4" placeholder="e.g. 5678" style="letter-spacing:.3em">
+            </div>
+            <button class="dash-btn dash-btn-green" onclick="changePIN()" style="height:42px;padding:0 1.2rem">Save PIN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ADD/EDIT FORM -->
+<div class="form-modal" id="form-modal">
+  <div class="form-box">
+    <button class="form-close" onclick="closeForm()">✕</button>
+    <div class="form-title" id="form-title">ADD <span>PROJECT</span></div>
+    <div class="form-row">
+      <div class="fg"><label>Project Name *</label><input type="text" id="f-name" placeholder="e.g. Inkwell Tattoo Studio"></div>
+      <div class="fg">
+        <label>Type *</label>
+        <select id="f-type">
+          <option value="website">Website</option>
+          <option value="chatbot">Chatbot</option>
+          <option value="tool">Tool</option>
+          <option value="landing">Landing Page</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label>Description *</label><textarea id="f-desc" placeholder="Short description for the project list..."></textarea></div>
+    <div class="form-row">
+      <div class="fg"><label>Live URL</label><input type="url" id="f-url" placeholder="https://yoursite.com"></div>
+      <div class="fg"><label>Year</label><input type="text" id="f-year" placeholder="2025" maxlength="4"></div>
+    </div>
+    <div class="fg"><label>Screenshot URL (preview fallback)</label><input type="url" id="f-shot" placeholder="https://image.jpg"></div>
+    <div class="fg">
+      <label>Tags — press Enter to add each one</label>
+      <input type="text" id="f-tag" placeholder='e.g. "HTML/CSS" then press Enter'>
+      <div class="tags-preview" id="f-tags"></div>
+    </div>
+    <div class="form-acts">
+      <button class="dash-btn dash-btn-red" onclick="saveProject()">Save Project</button>
+      <button class="dash-btn dash-btn-ghost" onclick="closeForm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="confirm-ov" id="confirm-ov">
+  <div class="confirm-box">
+    <h3>Delete Project?</h3>
+    <p>This permanently removes the project. Cannot be undone.</p>
+    <div class="confirm-acts">
+      <button class="dash-btn dash-btn-red" onclick="doDelete()">Yes, Delete</button>
+      <button class="dash-btn dash-btn-ghost" onclick="closeConfirm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<!-- ABOUT OVERLAY -->
+<div class="ov-panel" id="ov-about">
+  <div class="ov-box">
+    <button class="ov-close" onclick="closePanel('about')">✕</button>
+    <div class="ov-title">ABOUT<br><span>ME</span></div>
+    <div class="ov-body">
+      <p>Hey — I'm a <strong>self-taught web designer and developer</strong> who builds things that look good and actually work.</p>
+      <p>No templates. No page builders. Every pixel is intentional. I've built tattoo shops, event planners, AI chatbots, and interactive tools — all from scratch.</p>
+      <p>Currently <strong style="color:var(--green)">available for freelance work.</strong> Have a project? Let's build it.</p>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT OVERLAY -->
+<div class="ov-panel" id="ov-contact">
+  <div class="ov-box">
+    <button class="ov-close" onclick="closePanel('contact')">✕</button>
+    <div class="ov-title">LET'S<br><span>TALK</span></div>
+    <div class="ov-body">
+      <p>Have a project in mind? Fill in the form and I'll get back within 24 hours.</p>
+      <p><strong>Email:</strong> you@email.com</p>
+    </div>
+    <form class="cform" id="contact-form" action="https://formspree.io/f/mvzbwdzn"
+    method="POST">
+      <div class="cform-row">
+        <div class="cfg"><label>Name</label><input type="text" id="c-name" placeholder="Alex Rivera" name="name"></div>
+        <div class="cfg"><label>Email</label><input type="email" id="c-email" placeholder="alex@email.com" name="Email"></div>
+      </div>
+      <div class="cfg">
+        <label>Project Type</label>
+        <select id="c-type" name="event_type">
+          <option value="" disabled selected>What do you need?</option>
+          <option>Full Website</option>
+          <option>Landing Page</option>
+          <option>AI Chatbot</option>
+          <option>Interactive Tool</option>
+          <option>Website Redesign</option>
+          <option>Something else</option>
+        </select>
+      </div>
+      <div class="cfg"><label>Tell Me About It</label><textarea id="c-msg" placeholder="Describe your project..." name="vision"></textarea></div>
+      <button type="submit" class="csend">Send Message</button>
+    </form>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
