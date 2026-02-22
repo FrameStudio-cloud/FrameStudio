@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080808;--dark:#0f0f0f;--card:#141414;--card2:#181818;
+  --border:#1e1e1e;--b2:#2a2a2a;
+  --red:#c0392b;--red2:#e74c3c;
+  --green:#27ae60;--blue:#2980b9;--yellow:#f39c12;--purple:#8e44ad;
+  --white:#f0ede8;--smoke:#777;--muted:#444;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:'Inter',sans-serif;font-weight:300;overflow:hidden;height:100vh;cursor:none}
+
+/* CURSOR */
+#cur{position:fixed;width:10px;height:10px;background:var(--red);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:width .15s,height .15s;top:0;left:0}
+#curR{position:fixed;width:30px;height:30px;border:1px solid rgba(192,57,43,.4);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s;top:0;left:0}
+
+/* NOISE */
+body::before{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:180px}
+
+/* APP SHELL */
+.app{display:grid;grid-template-columns:72px 340px 1fr;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{background:var(--dark);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:1.5rem 0;z-index:10}
+.sb-logo{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.1em;color:var(--white);writing-mode:vertical-rl;transform:rotate(180deg);margin-bottom:auto;padding:.5rem}
+.sb-logo span{color:var(--red)}
+.sb-nav{display:flex;flex-direction:column;gap:.3rem;width:100%;padding:0 .6rem;margin-bottom:auto}
+.sb-btn{width:100%;aspect-ratio:1;border:none;background:none;color:var(--smoke);cursor:pointer;cursor:none;display:flex;align-items:center;justify-content:center;font-size:1.1rem;border-radius:6px;transition:background .2s,color .2s;position:relative}
+.sb-btn:hover{background:var(--card);color:var(--white)}
+.sb-btn.active{background:rgba(192,57,43,.15);color:var(--red)}
+.sb-tip{position:absolute;left:calc(100% + 10px);background:var(--card2);border:1px solid var(--b2);color:var(--white);font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;padding:.3rem .7rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:200}
+.sb-btn:hover .sb-tip{opacity:1}
+.sb-div{width:32px;height:1px;background:var(--border);margin:.5rem auto}
+.sb-lock{width:40px;height:40px;border:none;background:none;color:var(--muted);cursor:pointer;cursor:none;display:flex;align-items:center;justify-content:center;font-size:.95rem;border-radius:6px;transition:all .2s;margin-top:.5rem;position:relative}
+.sb-lock:hover{color:var(--red);background:rgba(192,57,43,.1)}
+.sb-lock .sb-tip{left:calc(100% + 10px)}
+.sb-lock:hover .sb-tip{opacity:1}
+.sb-lock.unlocked{color:var(--green)}
+.sb-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:sbpulse 2s infinite;margin-top:.8rem}
+@keyframes sbpulse{0%,100%{box-shadow:0 0 0 0 rgba(39,174,96,.4)}50%{box-shadow:0 0 0 6px rgba(39,174,96,0)}}
+
+/* LIST PANEL */
+.list-panel{background:var(--dark);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.list-head{padding:1.4rem 1.2rem 0;flex-shrink:0}
+.list-title{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.05em;color:var(--white);line-height:1}
+.list-sub{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-top:.3rem}
+.filter-row{display:flex;gap:.3rem;flex-wrap:wrap;padding:.9rem 1.2rem;border-bottom:1px solid var(--border);flex-shrink:0}
+.fpill{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;padding:.3rem .75rem;background:none;border:1px solid var(--b2);color:var(--muted);cursor:pointer;cursor:none;border-radius:2px;transition:all .2s}
+.fpill:hover{border-color:var(--smoke);color:var(--smoke)}
+.fpill.active{border-color:var(--red);color:var(--red);background:rgba(192,57,43,.08)}
+.search-wrap{padding:.8rem 1.2rem;border-bottom:1px solid var(--border);flex-shrink:0}
+.search-input{width:100%;background:var(--card);border:1px solid var(--b2);padding:.6rem .9rem;color:var(--white);font-family:'Inter',sans-serif;font-size:.82rem;font-weight:300;outline:none;border-radius:3px;transition:border-color .2s}
+.search-input:focus{border-color:var(--red)}
+.search-input::placeholder{color:var(--muted)}
+.proj-list{flex:1;overflow-y:auto;padding:.5rem 0}
+.proj-list::-webkit-scrollbar{width:3px}
+.proj-list::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+.pitem{padding:1rem 1.2rem;border-bottom:1px solid var(--border);cursor:pointer;cursor:none;transition:background .2s;position:relative}
+.pitem::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red);transform:scaleY(0);transform-origin:bottom;transition:transform .3s}
+.pitem:hover{background:var(--card)}
+.pitem.active{background:var(--card)}
+.pitem.active::before{transform:scaleY(1)}
+.pitem-top{display:flex;justify-content:space-between;gap:.5rem;margin-bottom:.5rem}
+.pitem-name{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:.05em;color:var(--white);line-height:1}
+.pitem-year{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.1em;color:var(--muted);margin-top:3px;flex-shrink:0}
+.pitem-desc{font-size:.78rem;line-height:1.65;color:var(--smoke);margin-bottom:.6rem}
+.pitem-tags{display:flex;gap:.3rem;flex-wrap:wrap}
+.list-foot{padding:.8rem 1.2rem;border-top:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.lf-count{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.12em;color:var(--muted)}
+.lf-hire{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;padding:.35rem .9rem;background:var(--red);color:white;border:none;cursor:pointer;cursor:none;transition:background .2s}
+.lf-hire:hover{background:var(--red2)}
+
+/* TAG STYLES */
+.tag{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.08em;text-transform:uppercase;padding:.18rem .5rem;border-radius:2px}
+.tag-d{background:var(--card2);border:1px solid var(--b2);color:var(--muted)}
+.tag-r{background:rgba(192,57,43,.12);border:1px solid rgba(192,57,43,.3);color:var(--red)}
+.tag-g{background:rgba(39,174,96,.1);border:1px solid rgba(39,174,96,.25);color:var(--green)}
+.tag-b{background:rgba(41,128,185,.1);border:1px solid rgba(41,128,185,.25);color:var(--blue)}
+.tag-y{background:rgba(243,156,18,.1);border:1px solid rgba(243,156,18,.25);color:var(--yellow)}
+.tag-p{background:rgba(142,68,173,.1);border:1px solid rgba(142,68,173,.25);color:var(--purple)}
+
+/* PREVIEW PANE */
+.preview-pane{display:flex;flex-direction:column;overflow:hidden;background:#060606;position:relative}
+.prev-bar{background:var(--dark);border-bottom:1px solid var(--border);padding:.7rem 1.2rem;display:flex;align-items:center;gap:.8rem;flex-shrink:0}
+.prev-dots{display:flex;gap:5px}
+.pdot{width:10px;height:10px;border-radius:50%}
+.pdot-r{background:#ff5f57}.pdot-y{background:#febc2e}.pdot-g{background:#28c840}
+.prev-url{flex:1;background:var(--card);border:1px solid var(--b2);border-radius:4px;padding:.38rem .9rem;font-family:'Space Mono',monospace;font-size:.62rem;color:var(--smoke);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:.5rem}
+.url-lock{font-size:.7rem;color:var(--green);flex-shrink:0}
+.prev-actions{display:flex;gap:.4rem}
+.dev-row{display:flex;gap:.3rem}
+.dev-btn{font-size:.75rem;padding:.3rem .6rem;background:none;border:1px solid var(--b2);color:var(--muted);cursor:pointer;cursor:none;transition:all .2s;border-radius:2px}
+.dev-btn:hover,.dev-btn.active{border-color:var(--red);color:var(--red)}
+.pba{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;padding:.38rem .9rem;background:none;border:1px solid var(--b2);color:var(--muted);cursor:pointer;cursor:none;transition:all .2s;border-radius:2px}
+.pba:hover{border-color:var(--smoke);color:var(--white)}
+.pba-red{border-color:var(--red);color:var(--red)}
+.pba-red:hover{background:var(--red);color:white}
+.load-bar{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),var(--red2),var(--red));background-size:200%;animation:lbanim 1.5s ease infinite;display:none;z-index:5}
+.load-bar.show{display:block}
+@keyframes lbanim{0%{background-position:0%}100%{background-position:200%}}
+.iframe-wrap{flex:1;display:flex;align-items:flex-start;justify-content:center;overflow:auto;background:#060606;position:relative;transition:padding .4s}
+.iframe-wrap.desktop{padding:0}
+.iframe-wrap.tablet{padding:2rem}
+.iframe-wrap.mobile{padding:2.5rem 1.5rem}
+#live-frame{width:100%;height:100%;border:none;transition:width .4s,max-width .4s,box-shadow .4s,border-radius .4s}
+.iframe-wrap.tablet #live-frame{max-width:768px;width:768px;height:100%;box-shadow:0 0 0 1px var(--border),0 30px 80px rgba(0,0,0,.7);border-radius:4px}
+.iframe-wrap.mobile #live-frame{max-width:375px;width:375px;height:100%;box-shadow:0 0 0 1px var(--border),0 30px 80px rgba(0,0,0,.7);border-radius:8px}
+.prev-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;text-align:center;padding:3rem}
+.prev-empty-icon{font-size:3.5rem;opacity:.15}
+.prev-empty h3{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:rgba(255,255,255,.1)}
+.prev-empty p{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);max-width:260px;line-height:1.9}
+.shot-view{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+.shot-view.show{display:flex}
+.shot-img{flex:1;width:100%;background-size:cover;background-position:top center;transition:background-position 8s ease}
+.shot-view:hover .shot-img{background-position:bottom center}
+.shot-bar{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(0,0,0,.95),transparent);padding:2rem;display:flex;align-items:flex-end;justify-content:space-between}
+.shot-note{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--smoke)}
+.shot-open{padding:.55rem 1.3rem;background:var(--red);color:white;text-decoration:none;font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;transition:background .2s}
+.shot-open:hover{background:var(--red2)}
+.info-drawer{background:var(--dark);border-top:1px solid var(--border);padding:.9rem 1.4rem;flex-shrink:0;display:flex;align-items:center;gap:2rem}
+.info-title{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.05em;color:var(--white)}
+.info-tags{display:flex;gap:.35rem;flex-wrap:wrap;flex:1}
+.info-acts{display:flex;gap:.5rem;flex-shrink:0}
+.ibtn{padding:.45rem 1.1rem;font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--b2);background:none;color:var(--smoke);cursor:pointer;cursor:none;transition:all .2s}
+.ibtn:hover{border-color:var(--white);color:var(--white)}
+.ibtn-p{background:var(--red);border-color:var(--red);color:white}
+.ibtn-p:hover{background:var(--red2);border-color:var(--red2)}
+
+/* PIN OVERLAY */
+.pin-ov{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.92);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.pin-ov.open{opacity:1;pointer-events:all}
+.pin-box{background:var(--dark);border:1px solid var(--b2);width:min(420px,90vw);padding:3rem;text-align:center;position:relative}
+.pin-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--smoke);font-size:1.1rem;cursor:pointer;cursor:none;transition:color .2s}
+.pin-close:hover{color:var(--red)}
+.pin-icon{font-size:2.5rem;display:block;margin-bottom:1rem}
+.pin-title{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:.06em;color:var(--white);margin-bottom:.3rem}
+.pin-sub{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:2rem}
+.pin-dots{display:flex;justify-content:center;gap:.8rem;margin-bottom:2rem}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--b2);background:transparent;transition:background .2s,border-color .2s,transform .15s}
+.pin-dot.filled{background:var(--red);border-color:var(--red);transform:scale(1.1)}
+.pin-dot.wrong{background:var(--red2);border-color:var(--red2);animation:dotshake .4s ease}
+.pin-dot.ok{background:var(--green);border-color:var(--green)}
+@keyframes dotshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;max-width:240px;margin:0 auto}
+.nmbtn{aspect-ratio:1;background:var(--card);border:1px solid var(--b2);color:var(--white);font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;cursor:pointer;cursor:none;border-radius:4px;transition:background .15s,transform .1s;display:flex;align-items:center;justify-content:center}
+.nmbtn:hover{background:var(--card2)}
+.nmbtn:active{transform:scale(.93)}
+.nmbtn-del{font-size:.85rem;color:var(--smoke)}
+.nmbtn-del:hover{color:var(--red);border-color:var(--red)}
+.nmbtn-zero{grid-column:2}
+.pin-err{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--red);margin-top:1.2rem;height:1rem}
+.pin-hint{margin-top:1.5rem;padding:.8rem;background:rgba(41,128,185,.08);border:1px solid rgba(41,128,185,.2);font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.12em;color:#5dade2;line-height:1.8}
+
+/* DASHBOARD */
+.dash{position:fixed;inset:0;z-index:900;background:var(--bg);display:none;flex-direction:column;overflow:hidden}
+.dash.open{display:flex}
+.dash-head{background:var(--dark);border-bottom:1px solid var(--border);padding:.9rem 2rem;display:flex;align-items:center;gap:1.5rem;flex-shrink:0}
+.dash-logo{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.08em;color:var(--white)}
+.dash-logo span{color:var(--red)}
+.dash-badge{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;padding:.3rem .8rem;background:rgba(39,174,96,.1);border:1px solid rgba(39,174,96,.25);color:var(--green)}
+.dash-head-right{margin-left:auto;display:flex;gap:.6rem;align-items:center}
+.dash-clock{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.1em;color:var(--muted)}
+.dash-btn{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;padding:.4rem 1.1rem;border:none;cursor:pointer;cursor:none;transition:all .2s}
+.dash-btn-ghost{background:none;border:1px solid var(--b2);color:var(--muted)}
+.dash-btn-ghost:hover{border-color:var(--smoke);color:var(--white)}
+.dash-btn-red{background:var(--red);color:white;border:1px solid var(--red)}
+.dash-btn-red:hover{background:var(--red2)}
+.dash-btn-green{background:var(--green);color:white;border:1px solid var(--green)}
+.dash-btn-green:hover{filter:brightness(1.1)}
+.dash-tabs{background:var(--dark);border-bottom:1px solid var(--border);display:flex;padding:0 2rem;flex-shrink:0}
+.dash-tab{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;padding:.9rem 1.4rem;background:none;border:none;color:var(--muted);cursor:pointer;cursor:none;transition:color .2s;border-bottom:2px solid transparent;margin-bottom:-1px}
+.dash-tab:hover{color:var(--white)}
+.dash-tab.active{color:var(--red);border-bottom-color:var(--red)}
+.dash-body{flex:1;overflow-y:auto;padding:2rem;display:flex;flex-direction:column;gap:1.5rem}
+.dash-body::-webkit-scrollbar{width:4px}
+.dash-body::-webkit-scrollbar-thumb{background:var(--b2)}
+.dash-panel{display:none;flex-direction:column;gap:1.5rem}
+.dash-panel.active{display:flex}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.stat-card{background:var(--card);border:1px solid var(--border);padding:1.5rem;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--red)}
+.stat-card.g::before{background:var(--green)}
+.stat-card.b::before{background:var(--blue)}
+.stat-card.y::before{background:var(--yellow)}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;line-height:1;color:var(--white)}
+.stat-lbl{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-top:.3rem}
+.stat-ico{position:absolute;top:1rem;right:1rem;font-size:1.5rem;opacity:.15}
+
+/* SECTION HEADER */
+.sec-head{display:flex;align-items:center;justify-content:space-between}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.05em;color:var(--white)}
+.sec-title small{color:var(--muted);font-size:1rem;margin-left:.5rem}
+
+/* PROJECT TABLE */
+.ptable{background:var(--card);border:1px solid var(--border);overflow:hidden}
+.ptable-head{display:grid;grid-template-columns:2fr 1fr 80px 120px;gap:1rem;padding:.7rem 1.2rem;border-bottom:1px solid var(--border);background:var(--card2)}
+.ptable-head span{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.prow{display:grid;grid-template-columns:2fr 1fr 80px 120px;gap:1rem;padding:.9rem 1.2rem;border-bottom:1px solid var(--border);align-items:center;transition:background .2s}
+.prow:last-child{border-bottom:none}
+.prow:hover{background:var(--card2)}
+.prow-name{font-size:.88rem;color:var(--white);font-weight:400}
+.prow-year{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--muted)}
+.prow-acts{display:flex;gap:.4rem}
+.rbtn{font-size:.7rem;padding:.25rem .55rem;background:none;border:1px solid var(--b2);color:var(--muted);cursor:pointer;cursor:none;border-radius:2px;transition:all .15s}
+.rbtn:hover{border-color:var(--white);color:var(--white)}
+.rbtn-del:hover{border-color:var(--red);color:var(--red)}
+
+/* MESSAGES */
+.msg-list{display:flex;flex-direction:column;gap:.8rem}
+.msg-card{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--red);padding:1.2rem 1.4rem;display:flex;flex-direction:column;gap:.5rem}
+.msg-top{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.msg-name{font-weight:500;font-size:.9rem;color:var(--white)}
+.msg-email{font-family:'Space Mono',monospace;font-size:.62rem;color:var(--muted)}
+.msg-time{font-family:'Space Mono',monospace;font-size:.58rem;color:var(--muted);margin-left:auto}
+.msg-text{font-size:.87rem;line-height:1.7;color:var(--smoke)}
+
+/* SETTINGS */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.setting-card{background:var(--card);border:1px solid var(--border);padding:1.5rem}
+.setting-title{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--white);margin-bottom:.8rem}
+.setting-desc{font-size:.8rem;color:var(--smoke);line-height:1.7;margin-bottom:1rem}
+.color-swatches{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.swatch{width:30px;height:30px;border-radius:4px;border:2px solid transparent;cursor:pointer;cursor:none;transition:transform .2s,border-color .2s}
+.swatch:hover{transform:scale(1.15)}
+.swatch.selected{border-color:var(--white)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between}
+.toggle{width:40px;height:22px;background:var(--b2);border-radius:11px;position:relative;cursor:pointer;cursor:none;transition:background .25s;flex-shrink:0}
+.toggle.on{background:var(--green)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:white;transition:left .25s}
+.toggle.on::after{left:21px}
+
+/* ADD/EDIT FORM MODAL */
+.form-modal{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.form-modal.open{opacity:1;pointer-events:all}
+.form-box{background:var(--dark);border:1px solid var(--b2);width:min(640px,92vw);max-height:88vh;overflow-y:auto;padding:2.5rem;position:relative}
+.form-box::-webkit-scrollbar{width:3px}
+.form-box::-webkit-scrollbar-thumb{background:var(--b2)}
+.form-title{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.05em;color:var(--white);margin-bottom:1.5rem}
+.form-title span{color:var(--red)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.fg{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem}
+.fg label{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.fg input,.fg select,.fg textarea{background:var(--card);border:1px solid var(--b2);padding:.75rem 1rem;color:var(--white);font-family:'Inter',sans-serif;font-size:.88rem;font-weight:300;outline:none;transition:border-color .2s;width:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--red)}
+.fg textarea{resize:vertical;min-height:80px}
+.fg select option{background:var(--dark)}
+.tags-preview{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;min-height:26px}
+.tag-x{cursor:pointer;cursor:none;margin-left:.3rem;opacity:.5;transition:opacity .2s}
+.tag-x:hover{opacity:1}
+.form-acts{display:flex;gap:.8rem;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+.form-close{position:absolute;top:1.2rem;right:1.2rem;background:none;border:none;color:var(--smoke);font-size:1.2rem;cursor:pointer;cursor:none;transition:color .2s}
+.form-close:hover{color:var(--red)}
+
+/* CONFIRM DELETE */
+.confirm-ov{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.confirm-ov.open{opacity:1;pointer-events:all}
+.confirm-box{background:var(--dark);border:1px solid var(--red);padding:2rem;width:min(380px,90vw);text-align:center}
+.confirm-box h3{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--white);margin-bottom:.5rem}
+.confirm-box p{font-size:.88rem;color:var(--smoke);line-height:1.7;margin-bottom:1.5rem}
+.confirm-acts{display:flex;gap:.8rem;justify-content:center}
+
+/* TOASTS */
+.toast-wrap{position:fixed;bottom:2rem;right:2rem;z-index:9999;display:flex;flex-direction:column;gap:.6rem;pointer-events:none}
+.toast{background:var(--card2);border:1px solid var(--b2);padding:.8rem 1.3rem;font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.1em;display:flex;align-items:center;gap:.7rem;transform:translateX(120%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);min-width:220px}
+.toast.show{transform:translateX(0)}
+.toast.success{border-left:3px solid var(--green)}
+.toast.error{border-left:3px solid var(--red)}
+.toast.info{border-left:3px solid var(--blue)}
+
+/* OVERLAY PANELS */
+.ov-panel{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s}
+.ov-panel.open{opacity:1;pointer-events:all}
+.ov-box{background:var(--dark);border:1px solid var(--b2);width:min(680px,90vw);max-height:85vh;overflow-y:auto;padding:3rem;position:relative;transform:translateY(20px);transition:transform .35s}
+.ov-panel.open .ov-box{transform:translateY(0)}
+.ov-close{position:absolute;top:1.2rem;right:1.2rem;background:none;border:none;color:var(--smoke);font-size:1.2rem;cursor:pointer;cursor:none;transition:color .2s}
+.ov-close:hover{color:var(--red)}
+.ov-title{font-family:'Bebas Neue',sans-serif;font-size:3rem;letter-spacing:.05em;color:var(--white);margin-bottom:1.5rem;line-height:1}
+.ov-title span{color:var(--red)}
+.ov-body{font-size:.92rem;line-height:1.95;color:var(--smoke)}
+.ov-body p{margin-bottom:1rem}
+.ov-body strong{color:var(--white);font-weight:500}
+.cform{display:flex;flex-direction:column;gap:1rem;margin-top:1.5rem}
+.cform-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.cfg{display:flex;flex-direction:column;gap:.4rem}
+.cfg label{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.cfg input,.cfg textarea,.cfg select{background:var(--card);border:1px solid var(--b2);padding:.8rem 1rem;color:var(--white);font-family:'Inter',sans-serif;font-size:.88rem;font-weight:300;outline:none;transition:border-color .2s;width:100%}
+.cfg input:focus,.cfg textarea:focus,.cfg select:focus{border-color:var(--red)}
+.cfg textarea{resize:none;height:100px}
+.cfg select option{background:var(--dark)}
+.csend{padding:1rem;background:var(--red);color:white;border:none;font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;cursor:none;transition:background .3s;margin-top:.5rem}
+.csend:hover{background:var(--red2)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  body{overflow:auto;cursor:auto}
+  #cur,#curR{display:none}
+  .app{grid-template-columns:1fr;height:auto;overflow:visible}
+  .sidebar{flex-direction:row;height:52px;padding:.5rem 1rem;border-right:none;border-bottom:1px solid var(--border)}
+  .sb-logo{writing-mode:horizontal-tb;transform:none;margin-bottom:0;margin-right:auto}
+  .sb-nav{flex-direction:row;width:auto;padding:0;margin:0}
+  .sb-btn{width:40px;aspect-ratio:1}
+  .sb-dot,.sb-lock{display:none}
+  .list-panel{height:auto;max-height:50vh;border-right:none;border-bottom:1px solid var(--border)}
+  .preview-pane{height:60vh}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .settings-grid,.form-row,.cform-row{grid-template-columns:1fr}
+  .ptable-head,.prow{grid-template-columns:1fr 80px 120px}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="curR"></div>
+
+<!-- APP -->
+<div class="app" id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-logo">DEV<span>.</span></div>
+    <nav class="sb-nav">
+      <button class="sb-btn active" id="btn-projects" onclick="setSection(this)">
+        ⬚<span class="sb-tip">Projects</span>
+      </button>
+      <div class="sb-div"></div>
+      <button class="sb-btn" onclick="openPanel('about')">
+        ◎<span class="sb-tip">About Me</span>
+      </button>
+      <button class="sb-btn" onclick="openPanel('contact')">
+        ✉<span class="sb-tip">Contact</span>
+      </button>
+    </nav>
+    <button class="sb-lock" id="sb-lock" onclick="showPin()">
+      🔒<span class="sb-tip">Admin</span>
+    </button>
+    <div class="sb-dot"></div>
+  </aside>
+
+  <!-- LIST PANEL -->
+  <div class="list-panel">
+    <div class="list-head">
+      <div class="list-title">PROJECTS</div>
+      <div class="list-sub">// Click any project to preview live</div>
+    </div>
+    <div class="filter-row">
+      <button class="fpill active" onclick="setFilter(this,'all')">All</button>
+      <button class="fpill" onclick="setFilter(this,'website')">Websites</button>
+      <button class="fpill" onclick="setFilter(this,'chatbot')">Chatbots</button>
+      <button class="fpill" onclick="setFilter(this,'tool')">Tools</button>
+      <button class="fpill" onclick="setFilter(this,'landing')">Landing</button>
+    </div>
+    <div class="search-wrap">
+      <input class="search-input" type="text" placeholder="Search projects..." id="search-box">
+    </div>
+    <div class="proj-list" id="proj-list"></div>
+    <div class="list-foot">
+      <div class="lf-count" id="lf-count">0 projects</div>
+      <button class="lf-hire" onclick="openPanel('contact')">+ Hire Me</button>
+    </div>
+  </div>
+
+  <!-- PREVIEW PANE -->
+  <div class="preview-pane">
+    <div class="prev-bar">
+      <div class="prev-dots"><div class="pdot pdot-r"></div><div class="pdot pdot-y"></div><div class="pdot pdot-g"></div></div>
+      <div class="prev-url"><span class="url-lock">🔒</span><span id="url-text">Select a project to preview</span></div>
+      <div class="dev-row">
+        <button class="dev-btn active" onclick="setDevice('desktop',this)">🖥</button>
+        <button class="dev-btn" onclick="setDevice('tablet',this)">⬜</button>
+        <button class="dev-btn" onclick="setDevice('mobile',this)">📱</button>
+      </div>
+      <div class="prev-actions">
+        <button class="pba" onclick="reloadPreview()">↺</button>
+        <button class="pba pba-red" onclick="openLive()">↗ Open</button>
+      </div>
+    </div>
+    <div class="load-bar" id="load-bar"></div>
+    <div class="iframe-wrap desktop" id="iframe-wrap">
+      <div class="prev-empty" id="prev-empty">
+        <div class="prev-empty-icon">⬚</div>
+        <h3>Live Preview</h3>
+        <p>Click any project on the left to load it here</p>
+      </div>
+      <iframe id="live-frame" title="Live Preview" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" style="display:none"></iframe>
+      <div class="shot-view" id="shot-view">
+        <div class="shot-img" id="shot-img"></div>
+        <div class="shot-bar">
+          <span class="shot-note">// Screenshot mode — iframe blocked by host</span>
+          <a class="shot-open" id="shot-link" href="#" target="_blank">Open Live ↗</a>
+        </div>
+      </div>
+    </div>
+    <div class="info-drawer" id="info-drawer" style="display:none">
+      <div class="info-title" id="info-title"></div>
+      <div class="info-tags" id="info-tags"></div>
+      <div class="info-acts">
+        <button class="ibtn" onclick="openPanel('contact')">Hire for Similar</button>
+        <button class="ibtn ibtn-p" onclick="openLive()">Open Live ↗</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PIN GATE -->
+<div class="pin-ov" id="pin-ov">
+  <div class="pin-box">
+    <button class="pin-close" onclick="hidePin()">✕</button>
+    <span class="pin-icon">🔐</span>
+    <div class="pin-title">ADMIN ACCESS</div>
+    <div class="pin-sub">// Enter your 4-digit PIN</div>
+    <div class="pin-dots">
+      <div class="pin-dot" id="pd0"></div>
+      <div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div>
+      <div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="numpad">
+      <button class="nmbtn" onclick="pinDigit('1')">1</button>
+      <button class="nmbtn" onclick="pinDigit('2')">2</button>
+      <button class="nmbtn" onclick="pinDigit('3')">3</button>
+      <button class="nmbtn" onclick="pinDigit('4')">4</button>
+      <button class="nmbtn" onclick="pinDigit('5')">5</button>
+      <button class="nmbtn" onclick="pinDigit('6')">6</button>
+      <button class="nmbtn" onclick="pinDigit('7')">7</button>
+      <button class="nmbtn" onclick="pinDigit('8')">8</button>
+      <button class="nmbtn" onclick="pinDigit('9')">9</button>
+      <button class="nmbtn nmbtn-zero" onclick="pinDigit('0')">0</button>
+      <button class="nmbtn nmbtn-del" onclick="pinBack()">⌫</button>
+    </div>
+    <div class="pin-err" id="pin-err"></div>
+    <div class="pin-hint">// Demo PIN: <strong>1 2 3 4</strong> &nbsp;·&nbsp; Change it in Settings</div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash" id="dash">
+  <div class="dash-head">
+    <div class="dash-logo">DEV<span>.</span> ADMIN</div>
+    <div class="dash-badge">● Authenticated</div>
+    <div class="dash-head-right">
+      <div class="dash-clock" id="dash-clock"></div>
+      <button class="dash-btn dash-btn-ghost" onclick="lockDash()">🔒 Lock</button>
+      <button class="dash-btn dash-btn-red" onclick="closeDash()">✕ Close</button>
+    </div>
+  </div>
+  <div class="dash-tabs">
+    <button class="dash-tab active" onclick="switchTab('overview',this)">Overview</button>
+    <button class="dash-tab" onclick="switchTab('projects',this)">Projects</button>
+    <button class="dash-tab" onclick="switchTab('messages',this)">Messages <span id="msg-badge" style="color:var(--red)"></span></button>
+    <button class="dash-tab" onclick="switchTab('settings',this)">Settings</button>
+  </div>
+  <div class="dash-body">
+
+    <!-- OVERVIEW -->
+    <div class="dash-panel active" id="tab-overview">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-ico">⬚</div><div class="stat-num" id="st-total">0</div><div class="stat-lbl">Total Projects</div></div>
+        <div class="stat-card g"><div class="stat-ico">✉</div><div class="stat-num" id="st-msgs">0</div><div class="stat-lbl">Messages</div></div>
+        <div class="stat-card b"><div class="stat-ico">🤖</div><div class="stat-num" id="st-bots">0</div><div class="stat-lbl">Chatbots</div></div>
+        <div class="stat-card y"><div class="stat-ico">🛠</div><div class="stat-num" id="st-tools">0</div><div class="stat-lbl">Tools</div></div>
+      </div>
+      <div>
+        <div class="sec-head"><div class="sec-title">By Type</div></div>
+        <div id="type-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-top:1rem"></div>
+      </div>
+      <div>
+        <div class="sec-head"><div class="sec-title">Recent Messages</div></div>
+        <div id="ov-msgs" style="margin-top:1rem;display:flex;flex-direction:column;gap:.6rem"></div>
+      </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="dash-panel" id="tab-projects">
+      <div class="sec-head">
+        <div class="sec-title">All Projects <small id="ptab-count"></small></div>
+        <button class="dash-btn dash-btn-red" onclick="openForm()">+ Add Project</button>
+      </div>
+      <div class="ptable">
+        <div class="ptable-head"><span>Project</span><span>Year</span><span></span><span>Actions</span></div>
+        <div id="ptable-body"></div>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="dash-panel" id="tab-messages">
+      <div class="sec-head">
+        <div class="sec-title">Inbox <small id="msg-count-lbl"></small></div>
+        <button class="dash-btn dash-btn-ghost" style="font-size:.55rem;padding:.35rem .8rem" onclick="clearMsgs()">Clear All</button>
+      </div>
+      <div class="msg-list" id="msg-list"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="dash-panel" id="tab-settings">
+      <div class="sec-title" style="margin-bottom:1rem">Settings</div>
+      <div class="settings-grid">
+        <div class="setting-card">
+          <div class="setting-title">Accent Color</div>
+          <div class="setting-desc">Changes the highlight color across the whole portfolio.</div>
+          <div class="color-swatches">
+            <div class="swatch selected" style="background:#c0392b" onclick="setAccent('#c0392b',this)"></div>
+            <div class="swatch" style="background:#2980b9" onclick="setAccent('#2980b9',this)"></div>
+            <div class="swatch" style="background:#27ae60" onclick="setAccent('#27ae60',this)"></div>
+            <div class="swatch" style="background:#8e44ad" onclick="setAccent('#8e44ad',this)"></div>
+            <div class="swatch" style="background:#f39c12" onclick="setAccent('#f39c12',this)"></div>
+            <div class="swatch" style="background:#16a085" onclick="setAccent('#16a085',this)"></div>
+          </div>
+        </div>
+        <div class="setting-card">
+          <div class="setting-title">Availability</div>
+          <div class="setting-desc">Shows or hides the green "available" dot on the sidebar.</div>
+          <div class="toggle-row">
+            <span style="font-size:.85rem;color:var(--smoke)">Available for work</span>
+            <div class="toggle on" id="avail-toggle" onclick="toggleAvail(this)"></div>
+          </div>
+        </div>
+        <div class="setting-card" style="grid-column:1/-1">
+          <div class="setting-title">Change PIN</div>
+          <div class="setting-desc">Enter a new 4-digit PIN. You'll need it next time you open the dashboard.</div>
+          <div style="display:flex;gap:.8rem;align-items:flex-end;margin-top:.8rem">
+            <div class="fg" style="flex:1;margin:0">
+              <label>New PIN (4 digits)</label>
+              <input type="password" id="new-pin" maxlength="4" placeholder="e.g. 5678" style="letter-spacing:.3em">
+            </div>
+            <button class="dash-btn dash-btn-green" onclick="changePIN()" style="height:42px;padding:0 1.2rem">Save PIN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ADD/EDIT FORM -->
+<div class="form-modal" id="form-modal">
+  <div class="form-box">
+    <button class="form-close" onclick="closeForm()">✕</button>
+    <div class="form-title" id="form-title">ADD <span>PROJECT</span></div>
+    <div class="form-row">
+      <div class="fg"><label>Project Name *</label><input type="text" id="f-name" placeholder="e.g. Inkwell Tattoo Studio"></div>
+      <div class="fg">
+        <label>Type *</label>
+        <select id="f-type">
+          <option value="website">Website</option>
+          <option value="chatbot">Chatbot</option>
+          <option value="tool">Tool</option>
+          <option value="landing">Landing Page</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label>Description *</label><textarea id="f-desc" placeholder="Short description for the project list..."></textarea></div>
+    <div class="form-row">
+      <div class="fg"><label>Live URL</label><input type="url" id="f-url" placeholder="https://yoursite.com"></div>
+      <div class="fg"><label>Year</label><input type="text" id="f-year" placeholder="2025" maxlength="4"></div>
+    </div>
+    <div class="fg"><label>Screenshot URL (preview fallback)</label><input type="url" id="f-shot" placeholder="https://image.jpg"></div>
+    <div class="fg">
+      <label>Tags — press Enter to add each one</label>
+      <input type="text" id="f-tag" placeholder='e.g. "HTML/CSS" then press Enter'>
+      <div class="tags-preview" id="f-tags"></div>
+    </div>
+    <div class="form-acts">
+      <button class="dash-btn dash-btn-red" onclick="saveProject()">Save Project</button>
+      <button class="dash-btn dash-btn-ghost" onclick="closeForm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="confirm-ov" id="confirm-ov">
+  <div class="confirm-box">
+    <h3>Delete Project?</h3>
+    <p>This permanently removes the project. Cannot be undone.</p>
+    <div class="confirm-acts">
+      <button class="dash-btn dash-btn-red" onclick="doDelete()">Yes, Delete</button>
+      <button class="dash-btn dash-btn-ghost" onclick="closeConfirm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<!-- ABOUT OVERLAY -->
+<div class="ov-panel" id="ov-about">
+  <div class="ov-box">
+    <button class="ov-close" onclick="closePanel('about')">✕</button>
+    <div class="ov-title">ABOUT<br><span>ME</span></div>
+    <div class="ov-body">
+      <p>Hey — I'm a <strong>self-taught web designer and developer</strong> who builds things that look good and actually work.</p>
+      <p>No templates. No page builders. Every pixel is intentional. I've built tattoo shops, event planners, AI chatbots, and interactive tools — all from scratch.</p>
+      <p>Currently <strong style="color:var(--green)">available for freelance work.</strong> Have a project? Let's build it.</p>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT OVERLAY -->
+<div class="ov-panel" id="ov-contact">
+  <div class="ov-box">
+    <button class="ov-close" onclick="closePanel('contact')">✕</button>
+    <div class="ov-title">LET'S<br><span>TALK</span></div>
+    <div class="ov-body">
+      <p>Have a project in mind? Fill in the form and I'll get back within 24 hours.</p>
+      <p><strong>Email:</strong> you@email.com</p>
+    </div>
+    <form class="cform" id="contact-form">
+      <div class="cform-row">
+        <div class="cfg"><label>Name</label><input type="text" id="c-name" placeholder="Alex Rivera"></div>
+        <div class="cfg"><label>Email</label><input type="email" id="c-email" placeholder="alex@email.com"></div>
+      </div>
+      <div class="cfg">
+        <label>Project Type</label>
+        <select id="c-type">
+          <option value="" disabled selected>What do you need?</option>
+          <option>Full Website</option>
+          <option>Landing Page</option>
+          <option>AI Chatbot</option>
+          <option>Interactive Tool</option>
+          <option>Website Redesign</option>
+          <option>Something else</option>
+        </select>
+      </div>
+      <div class="cfg"><label>Tell Me About It</label><textarea id="c-msg" placeholder="Describe your project..."></textarea></div>
+      <button type="button" class="csend" onclick="submitContact()">Send Message</button>
+    </form>
+  </div>
+</div>
+
+<script>
+// =====================================================
+// ALL JAVASCRIPT — clean, no external dependencies
+// =====================================================
+
+// --- PIN HASH ---
+// PIN 1234 = hash 1509442
+// To get your own hash, open console and run: hash('YOUR_PIN')
+var PIN_HASH = localStorage.getItem('pf_pin') || '1509442';
+
+function hash(s) {
+  var h = 0;
+  for (var i = 0; i < s.length; i++) {
+    h = ((h << 5) - h) + s.charCodeAt(i);
+    h = h & h;
+  }
+  return Math.abs(h).toString();
+}
+
+// --- DATA ---
+var PROJECTS = JSON.parse(localStorage.getItem('pf_projects') || 'null') || [
+  { id:1, name:'Inkwell Tattoo Studio', type:'website', year:'2025',
+    desc:'Dark atmospheric tattoo shop. Custom cursor, gallery with filters, artist profiles, animated ticker, booking form.',
+    url:'https://example.com',
+    shot:'https://images.unsplash.com/photo-1590246814883-55516e088889?w=1400&q=85',
+    tags:[{l:'Featured',c:'r'},{l:'HTML/CSS',c:'d'},{l:'Dark Theme',c:'d'}] },
+  { id:2, name:'Petal & Grace Events', type:'website', year:'2025',
+    desc:'Whimsical romantic event planning site. Floating petals, scrolling testimonials, blush palette.',
+    url:'https://example.com',
+    shot:'https://images.unsplash.com/photo-1519741497674-611481863552?w=1400&q=85',
+    tags:[{l:'Website',c:'b'},{l:'Animations',c:'d'}] },
+  { id:3, name:'AI Chatbot Widget', type:'chatbot', year:'2025',
+    desc:'Plug-and-play AI chatbot built on Claude API. One script tag drops into any website.',
+    url:'https://example.com',
+    shot:'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1400&q=85',
+    tags:[{l:'AI Powered',c:'g'},{l:'Claude API',c:'g'}] },
+  { id:4, name:'Chatbot Tutorial', type:'tool', year:'2025',
+    desc:'Interactive 5-step tutorial for learning to build AI chatbots from scratch.',
+    url:'https://example.com',
+    shot:'https://images.unsplash.com/photo-1516110833967-0b5716ca1387?w=1400&q=85',
+    tags:[{l:'Tool',c:'y'},{l:'Educational',c:'d'}] }
+];
+
+var MESSAGES = JSON.parse(localStorage.getItem('pf_msgs') || '[]');
+var authed   = sessionStorage.getItem('pf_auth') === '1';
+var pinBuf   = '';
+var editId   = null;
+var delId    = null;
+var fTags    = [];
+var curProj  = null;
+var curFilter= 'all';
+var curSearch= '';
+
+function save() {
+  localStorage.setItem('pf_projects', JSON.stringify(PROJECTS));
+  localStorage.setItem('pf_msgs',     JSON.stringify(MESSAGES));
+}
+
+// --- TAG HELPERS ---
+function tagClass(c) {
+  var map = { r:'tag-r', g:'tag-g', b:'tag-b', y:'tag-y', p:'tag-p', d:'tag-d' };
+  return map[c] || 'tag-d';
+}
+function tagHTML(tags) {
+  return tags.map(function(t) {
+    return '<span class="tag ' + tagClass(t.c) + '">' + t.l + '</span>';
+  }).join('');
+}
+function typeColor(t) {
+  var map = { website:'b', chatbot:'g', tool:'y', landing:'p' };
+  return map[t] || 'd';
+}
+
+// --- CURSOR ---
+var cur  = document.getElementById('cur');
+var curR = document.getElementById('curR');
+var mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', function(e) {
+  mx = e.clientX; my = e.clientY;
+  cur.style.left = mx + 'px';
+  cur.style.top  = my + 'px';
+});
+(function anim() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  curR.style.left = rx + 'px';
+  curR.style.top  = ry + 'px';
+  requestAnimationFrame(anim);
+}());
+
+// --- TOAST ---
+function toast(msg, type, icon) {
+  var wrap = document.getElementById('toast-wrap');
+  var t = document.createElement('div');
+  t.className = 'toast ' + (type || 'info');
+  t.innerHTML = '<span>' + (icon || '•') + '</span>' + msg;
+  wrap.appendChild(t);
+  requestAnimationFrame(function() { t.classList.add('show'); });
+  setTimeout(function() {
+    t.classList.remove('show');
+    setTimeout(function() { t.remove(); }, 400);
+  }, 3000);
+}
+
+// --- PIN ---
+function showPin() {
+  if (authed) { openDash(); return; }
+  pinBuf = '';
+  updateDots();
+  document.getElementById('pin-err').textContent = '';
+  document.getElementById('pin-ov').classList.add('open');
+}
+function hidePin() {
+  document.getElementById('pin-ov').classList.remove('open');
+  pinBuf = '';
+  updateDots();
+}
+function pinDigit(d) {
+  if (pinBuf.length >= 4) return;
+  pinBuf += d;
+  updateDots();
+  if (pinBuf.length === 4) { setTimeout(checkPin, 150); }
+}
+function pinBack() {
+  pinBuf = pinBuf.slice(0, -1);
+  updateDots();
+  document.getElementById('pin-err').textContent = '';
+}
+function updateDots() {
+  for (var i = 0; i < 4; i++) {
+    var d = document.getElementById('pd' + i);
+    d.className = 'pin-dot' + (i < pinBuf.length ? ' filled' : '');
+  }
+}
+function checkPin() {
+  if (hash(pinBuf) === PIN_HASH) {
+    for (var i = 0; i < 4; i++) {
+      document.getElementById('pd' + i).className = 'pin-dot ok';
+    }
+    authed = true;
+    sessionStorage.setItem('pf_auth', '1');
+    var lk = document.getElementById('sb-lock');
+    lk.textContent = '🔓';
+    lk.classList.add('unlocked');
+    setTimeout(function() { hidePin(); openDash(); }, 500);
+  } else {
+    for (var i = 0; i < 4; i++) {
+      document.getElementById('pd' + i).className = 'pin-dot wrong';
+    }
+    document.getElementById('pin-err').textContent = '// Wrong PIN. Try again.';
+    setTimeout(function() { pinBuf = ''; updateDots(); }, 900);
+  }
+}
+
+// Keyboard PIN entry
+document.addEventListener('keydown', function(e) {
+  var pinOpen = document.getElementById('pin-ov').classList.contains('open');
+  if (pinOpen) {
+    if (e.key >= '0' && e.key <= '9') { pinDigit(e.key); }
+    if (e.key === 'Backspace') { pinBack(); }
+    if (e.key === 'Escape') { hidePin(); }
+    return;
+  }
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.ov-panel').forEach(function(p) { p.classList.remove('open'); });
+    document.getElementById('form-modal').classList.remove('open');
+    document.getElementById('confirm-ov').classList.remove('open');
+  }
+});
+
+// --- DASHBOARD ---
+function openDash() {
+  document.getElementById('dash').classList.add('open');
+  refreshDash();
+  updateClock();
+  var clockInt = setInterval(updateClock, 1000);
+  document.getElementById('dash').dataset.clock = clockInt;
+}
+function closeDash() {
+  document.getElementById('dash').classList.remove('open');
+}
+function lockDash() {
+  authed = false;
+  sessionStorage.removeItem('pf_auth');
+  var lk = document.getElementById('sb-lock');
+  lk.textContent = '🔒';
+  lk.classList.remove('unlocked');
+  closeDash();
+  toast('Dashboard locked', 'info', '🔒');
+}
+function updateClock() {
+  var now = new Date();
+  document.getElementById('dash-clock').textContent =
+    now.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' }) +
+    ' // ' + now.toLocaleDateString([], { weekday:'short', month:'short', day:'numeric' });
+}
+function switchTab(name, btn) {
+  document.querySelectorAll('.dash-tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelectorAll('.dash-panel').forEach(function(p) { p.classList.remove('active'); });
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'overview') { renderOverview(); }
+  if (name === 'projects') { renderPTable(); }
+  if (name === 'messages') { renderMsgs(); }
+}
+function refreshDash() {
+  renderOverview();
+  renderPTable();
+  renderMsgs();
+}
+
+// --- OVERVIEW ---
+function renderOverview() {
+  document.getElementById('st-total').textContent = PROJECTS.length;
+  document.getElementById('st-msgs').textContent  = MESSAGES.length;
+  document.getElementById('st-bots').textContent  = PROJECTS.filter(function(p){ return p.type==='chatbot'; }).length;
+  document.getElementById('st-tools').textContent = PROJECTS.filter(function(p){ return p.type==='tool'; }).length;
+  document.getElementById('msg-badge').textContent = MESSAGES.length ? ' (' + MESSAGES.length + ')' : '';
+  document.getElementById('msg-count-lbl').textContent = MESSAGES.length ? '(' + MESSAGES.length + ')' : '';
+
+  var types = ['website','chatbot','tool','landing'];
+  var colors = { website:'var(--blue)', chatbot:'var(--green)', tool:'var(--yellow)', landing:'var(--purple)' };
+  document.getElementById('type-grid').innerHTML = types.map(function(t) {
+    var cnt = PROJECTS.filter(function(p){ return p.type===t; }).length;
+    return '<div style="background:var(--card);border:1px solid var(--border);padding:1rem;text-align:center">' +
+      '<div style="font-family:Bebas Neue,sans-serif;font-size:2rem;color:' + colors[t] + '">' + cnt + '</div>' +
+      '<div style="font-family:Space Mono,monospace;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:.3rem">' + t + 's</div>' +
+      '</div>';
+  }).join('');
+
+  var om = document.getElementById('ov-msgs');
+  if (!MESSAGES.length) {
+    om.innerHTML = '<div style="font-family:Space Mono,monospace;font-size:.62rem;color:var(--muted);padding:1rem">// No messages yet</div>';
+    return;
+  }
+  om.innerHTML = MESSAGES.slice(0,3).map(function(m) {
+    return '<div style="background:var(--card);border:1px solid var(--border);padding:1rem 1.2rem;display:flex;justify-content:space-between;align-items:center">' +
+      '<div><div style="font-weight:500;font-size:.88rem;color:var(--white)">' + m.name + '</div>' +
+      '<div style="font-size:.78rem;color:var(--smoke);margin-top:.2rem">' + m.msg.substring(0,60) + '...</div></div>' +
+      '<div style="font-family:Space Mono,monospace;font-size:.55rem;color:var(--muted);flex-shrink:0;margin-left:1rem">' + m.time + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+// --- PROJECT TABLE ---
+function renderPTable() {
+  document.getElementById('ptab-count').textContent = '(' + PROJECTS.length + ')';
+  document.getElementById('ptable-body').innerHTML = PROJECTS.map(function(p) {
+    return '<div class="prow">' +
+      '<div class="prow-name">' + p.name + '</div>' +
+      '<div class="prow-year">' + p.year + '</div>' +
+      '<div><span class="tag tag-' + typeColor(p.type) + '">' + p.type + '</span></div>' +
+      '<div class="prow-acts">' +
+        '<button class="rbtn" onclick="openForm(' + p.id + ')">✏ Edit</button>' +
+        '<button class="rbtn rbtn-del" onclick="promptDel(' + p.id + ')">✕</button>' +
+      '</div>' +
+      '</div>';
+  }).join('');
+}
+
+// --- MESSAGES ---
+function renderMsgs() {
+  document.getElementById('msg-count-lbl').textContent = MESSAGES.length ? '(' + MESSAGES.length + ')' : '';
+  var list = document.getElementById('msg-list');
+  if (!MESSAGES.length) {
+    list.innerHTML = '<div style="font-family:Space Mono,monospace;font-size:.65rem;color:var(--muted);text-align:center;padding:3rem">// No messages yet</div>';
+    return;
+  }
+  list.innerHTML = MESSAGES.map(function(m, i) {
+    return '<div class="msg-card">' +
+      '<div class="msg-top">' +
+        '<span class="msg-name">' + m.name + '</span>' +
+        '<span class="msg-email">' + m.email + '</span>' +
+        '<span class="msg-time">' + m.time + '</span>' +
+      '</div>' +
+      '<div class="msg-text">' + m.msg + '</div>' +
+      '<div style="margin-top:.5rem"><button class="rbtn rbtn-del" onclick="delMsg(' + i + ')">Delete</button></div>' +
+      '</div>';
+  }).join('');
+}
+function delMsg(i) {
+  MESSAGES.splice(i, 1);
+  save();
+  renderMsgs();
+  renderOverview();
+  toast('Message deleted', 'info', '🗑');
+}
+function clearMsgs() {
+  MESSAGES = [];
+  save();
+  renderMsgs();
+  renderOverview();
+  toast('All messages cleared', 'info', '🗑');
+}
+
+// --- PROJECT FORM ---
+function openForm(id) {
+  editId = id || null;
+  fTags  = [];
+  document.getElementById('f-tags').innerHTML = '';
+  document.getElementById('form-title').innerHTML = id ? 'EDIT <span>PROJECT</span>' : 'ADD <span>PROJECT</span>';
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-type').value = 'website';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-url').value  = '';
+  document.getElementById('f-year').value = new Date().getFullYear();
+  document.getElementById('f-shot').value = '';
+  document.getElementById('f-tag').value  = '';
+  if (id) {
+    var p = PROJECTS.filter(function(x){ return x.id===id; })[0];
+    if (p) {
+      document.getElementById('f-name').value = p.name;
+      document.getElementById('f-type').value = p.type;
+      document.getElementById('f-desc').value = p.desc;
+      document.getElementById('f-url').value  = p.url || '';
+      document.getElementById('f-year').value = p.year || '';
+      document.getElementById('f-shot').value = p.shot || '';
+      fTags = p.tags.slice();
+      renderFTags();
+    }
+  }
+  document.getElementById('form-modal').classList.add('open');
+}
+function closeForm() {
+  document.getElementById('form-modal').classList.remove('open');
+  editId = null;
+}
+function renderFTags() {
+  document.getElementById('f-tags').innerHTML = fTags.map(function(t, i) {
+    return '<span class="tag ' + tagClass(t.c) + '">' + t.l +
+      '<span class="tag-x" onclick="removeTag(' + i + ')">✕</span></span>';
+  }).join('');
+}
+function removeTag(i) {
+  fTags.splice(i, 1);
+  renderFTags();
+}
+document.getElementById('f-tag').addEventListener('keydown', function(e) {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  var val = this.value.trim();
+  if (!val) return;
+  fTags.push({ l: val, c: 'd' });
+  renderFTags();
+  this.value = '';
+});
+
+function saveProject() {
+  var name = document.getElementById('f-name').value.trim();
+  var desc = document.getElementById('f-desc').value.trim();
+  if (!name || !desc) { toast('Name and description required', 'error', '⚠'); return; }
+  var proj = {
+    id:   editId || Date.now(),
+    name: name,
+    type: document.getElementById('f-type').value,
+    year: document.getElementById('f-year').value || String(new Date().getFullYear()),
+    desc: desc,
+    url:  document.getElementById('f-url').value.trim(),
+    shot: document.getElementById('f-shot').value.trim(),
+    tags: fTags.length ? fTags : [{ l: document.getElementById('f-type').value, c: typeColor(document.getElementById('f-type').value) }]
+  };
+  if (editId) {
+    var idx = PROJECTS.findIndex(function(p){ return p.id===editId; });
+    PROJECTS[idx] = proj;
+    toast('"' + name + '" updated', 'success', '✓');
+  } else {
+    PROJECTS.unshift(proj);
+    toast('"' + name + '" added', 'success', '✓');
+  }
+  save();
+  closeForm();
+  renderPTable();
+  renderList();
+  renderOverview();
+}
+
+// --- DELETE ---
+function promptDel(id) {
+  delId = id;
+  document.getElementById('confirm-ov').classList.add('open');
+}
+function closeConfirm() {
+  document.getElementById('confirm-ov').classList.remove('open');
+  delId = null;
+}
+function doDelete() {
+  PROJECTS = PROJECTS.filter(function(p){ return p.id !== delId; });
+  save();
+  closeConfirm();
+  renderPTable();
+  renderList();
+  renderOverview();
+  if (curProj && curProj.id === delId) {
+    curProj = null;
+    document.getElementById('prev-empty').style.display = 'flex';
+    document.getElementById('live-frame').style.display = 'none';
+    document.getElementById('shot-view').classList.remove('show');
+    document.getElementById('info-drawer').style.display = 'none';
+  }
+  toast('Project deleted', 'info', '🗑');
+  delId = null;
+}
+
+// --- SETTINGS ---
+function setAccent(color, el) {
+  document.documentElement.style.setProperty('--red', color);
+  document.documentElement.style.setProperty('--red2', color);
+  localStorage.setItem('pf_accent', color);
+  document.querySelectorAll('.swatch').forEach(function(s){ s.classList.remove('selected'); });
+  el.classList.add('selected');
+  toast('Color updated', 'success', '🎨');
+}
+function toggleAvail(el) {
+  el.classList.toggle('on');
+  var on = el.classList.contains('on');
+  document.querySelector('.sb-dot').style.display = on ? 'block' : 'none';
+  localStorage.setItem('pf_avail', on ? '1' : '0');
+  toast(on ? 'Showing as available' : 'Hidden as unavailable', 'info', on ? '🟢' : '⚫');
+}
+function changePIN() {
+  var val = document.getElementById('new-pin').value.trim();
+  if (!/^\d{4}$/.test(val)) { toast('PIN must be exactly 4 digits', 'error', '⚠'); return; }
+  PIN_HASH = hash(val);
+  localStorage.setItem('pf_pin', PIN_HASH);
+  document.getElementById('new-pin').value = '';
+  toast('PIN changed!', 'success', '🔐');
+}
+
+// --- PORTFOLIO LIST ---
+function renderList() {
+  var filtered = PROJECTS.filter(function(p) {
+    var matchType   = curFilter === 'all' || p.type === curFilter;
+    var matchSearch = !curSearch ||
+      p.name.toLowerCase().indexOf(curSearch.toLowerCase()) !== -1 ||
+      p.desc.toLowerCase().indexOf(curSearch.toLowerCase()) !== -1;
+    return matchType && matchSearch;
+  });
+  document.getElementById('lf-count').textContent = filtered.length + ' project' + (filtered.length !== 1 ? 's' : '');
+  document.getElementById('proj-list').innerHTML = filtered.map(function(p) {
+    var active = curProj && curProj.id === p.id ? ' active' : '';
+    return '<div class="pitem' + active + '" data-id="' + p.id + '">' +
+      '<div class="pitem-top"><div class="pitem-name">' + p.name + '</div><div class="pitem-year">// ' + p.year + '</div></div>' +
+      '<div class="pitem-desc">' + p.desc + '</div>' +
+      '<div class="pitem-tags">' + tagHTML(p.tags) + '</div>' +
+      '</div>';
+  }).join('');
+  document.getElementById('proj-list').querySelectorAll('.pitem').forEach(function(el) {
+    el.addEventListener('click', function() { selectProj(parseInt(this.dataset.id)); });
+  });
+}
+
+function setFilter(btn, type) {
+  curFilter = type;
+  document.querySelectorAll('.fpill').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  renderList();
+}
+document.getElementById('search-box').addEventListener('input', function() {
+  curSearch = this.value;
+  renderList();
+});
+
+// --- SELECT & PREVIEW ---
+function selectProj(id) {
+  curProj = PROJECTS.filter(function(p){ return p.id===id; })[0];
+  if (!curProj) return;
+  renderList();
+  document.getElementById('url-text').textContent = curProj.url || 'No URL set';
+  document.getElementById('info-drawer').style.display = 'flex';
+  document.getElementById('info-title').textContent = curProj.name;
+  document.getElementById('info-tags').innerHTML = tagHTML(curProj.tags);
+  loadPreview(curProj);
+}
+
+function loadPreview(p) {
+  var frame = document.getElementById('live-frame');
+  var empty = document.getElementById('prev-empty');
+  var shot  = document.getElementById('shot-view');
+  var lb    = document.getElementById('load-bar');
+  empty.style.display = 'none';
+  shot.classList.remove('show');
+  frame.style.display = 'none';
+  lb.classList.add('show');
+
+  var blocked = !p.url || p.url.indexOf('example.com') !== -1 || p.url === 'about:blank';
+  if (blocked) {
+    setTimeout(function() { lb.classList.remove('show'); showShot(p); }, 600);
+    return;
+  }
+  frame.style.display = 'block';
+  frame.src = p.url;
+  frame.onload = function() {
+    lb.classList.remove('show');
+    try {
+      var doc = frame.contentDocument || frame.contentWindow.document;
+      if (!doc || !doc.body || doc.body.innerHTML === '') { frame.style.display='none'; showShot(p); }
+    } catch(ex) { frame.style.display='none'; showShot(p); }
+  };
+  frame.onerror = function() { lb.classList.remove('show'); frame.style.display='none'; showShot(p); };
+  setTimeout(function() {
+    if (lb.classList.contains('show')) { lb.classList.remove('show'); frame.style.display='none'; showShot(p); }
+  }, 4000);
+}
+
+function showShot(p) {
+  if (p.shot) {
+    document.getElementById('shot-img').style.backgroundImage = "url('" + p.shot + "')";
+    document.getElementById('shot-link').href = p.url || '#';
+    document.getElementById('shot-view').classList.add('show');
+  }
+}
+
+function setDevice(size, btn) {
+  document.querySelectorAll('.dev-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  document.getElementById('iframe-wrap').className = 'iframe-wrap ' + size;
+}
+function reloadPreview() { if (curProj) { loadPreview(curProj); } }
+function openLive()      { if (curProj && curProj.url) { window.open(curProj.url, '_blank'); } }
+
+// --- OVERLAY PANELS ---
+function openPanel(name) { document.getElementById('ov-' + name).classList.add('open'); }
+function closePanel(name){ document.getElementById('ov-' + name).classList.remove('open'); }
+document.querySelectorAll('.ov-panel').forEach(function(p) {
+  p.addEventListener('click', function(e) { if (e.target === p) { p.classList.remove('open'); } });
+});
+
+// --- CONTACT FORM ---
+function submitContact() {
+  var name  = document.getElementById('c-name').value.trim();
+  var email = document.getElementById('c-email').value.trim();
+  var type  = document.getElementById('c-type').value;
+  var msg   = document.getElementById('c-msg').value.trim();
+  if (!name || !email || !msg) { toast('Please fill all fields', 'error', '⚠'); return; }
+  MESSAGES.unshift({
+    name:  name,
+    email: email,
+    type:  type || 'General',
+    msg:   msg,
+    time:  new Date().toLocaleDateString([], { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' })
+  });
+  save();
+  var btn = document.querySelector('.csend');
+  btn.textContent = "✓ Sent! I'll reply soon";
+  btn.style.background = 'var(--green)';
+  document.getElementById('contact-form').reset();
+  setTimeout(function() { btn.textContent = 'Send Message'; btn.style.background = ''; }, 4000);
+  toast('Message sent!', 'success', '✉');
+}
+
+function setSection(btn) {
+  document.querySelectorAll('.sb-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+}
+
+// --- INIT ---
+(function init() {
+  // Restore accent color
+  var accent = localStorage.getItem('pf_accent');
+  if (accent) {
+    document.documentElement.style.setProperty('--red', accent);
+    document.documentElement.style.setProperty('--red2', accent);
+    document.querySelectorAll('.swatch').forEach(function(s) {
+      s.classList.toggle('selected', s.style.background === accent);
+    });
+  }
+
+  // Restore auth
+  if (authed) {
+    var lk = document.getElementById('sb-lock');
+    lk.textContent = '🔓';
+    lk.classList.add('unlocked');
+  }
+
+  // Render list and auto-select first
+  renderList();
+  if (PROJECTS.length) {
+    setTimeout(function() { selectProj(PROJECTS[0].id); }, 400);
+  }
+}());
+</script>
+</body>
+</html>
